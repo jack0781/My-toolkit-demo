@@ -23,6 +23,28 @@ export async function apiRequest(
   return res;
 }
 
+/**
+ * API request helper for multipart/form-data uploads (e.g., file uploads).
+ * Mirrors apiRequest semantics but accepts FormData for file uploads.
+ * Use this for all file upload mutations to maintain consistent error handling
+ * and credentials management across the application.
+ */
+export async function apiRequestFormData(
+  method: string,
+  url: string,
+  formData: FormData,
+): Promise<Response> {
+  const res = await fetch(url, {
+    method,
+    body: formData,
+    credentials: "include",
+    // Note: Do not set Content-Type header - browser will set it with boundary for multipart/form-data
+  });
+
+  await throwIfResNotOk(res);
+  return res;
+}
+
 type UnauthorizedBehavior = "returnNull" | "throw";
 export const getQueryFn: <T>(options: {
   on401: UnauthorizedBehavior;

@@ -14,6 +14,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Sparkles, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { AIGenerateRequest, AIGenerateResponse } from "@shared/schema";
 
 interface AIGeneratorModalProps {
   open: boolean;
@@ -24,7 +27,6 @@ interface AIGeneratorModalProps {
 
 export function AIGeneratorModal({ open, type, onClose, onGenerate }: AIGeneratorModalProps) {
   const [step, setStep] = useState(1);
-  const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
 
   const [formData, setFormData] = useState({
@@ -49,30 +51,36 @@ export function AIGeneratorModal({ open, type, onClose, onGenerate }: AIGenerato
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleGenerate = async () => {
-    setIsGenerating(true);
-    setStep(2);
-
-    try {
-      // Simulate AI generation
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      
+  const generateMutation = useMutation({
+    mutationFn: async (requestData: AIGenerateRequest) => {
+      const response = await apiRequest('POST', '/api/ai/generate', requestData);
+      const data: AIGenerateResponse = await response.json();
+      return data;
+    },
+    onSuccess: (data) => {
       toast({
         title: "Content generated!",
         description: `Your ${type} has been generated successfully.`,
       });
-
-      onGenerate(formData);
+      onGenerate({ ...formData, aiSuggestions: data.suggestions });
       handleClose();
-    } catch (error) {
+    },
+    onError: (error: any) => {
       toast({
         title: "Generation failed",
-        description: "Please try again later.",
+        description: error.message || "Please try again later.",
         variant: "destructive",
       });
-    } finally {
-      setIsGenerating(false);
-    }
+      setStep(1);
+    },
+  });
+
+  const handleGenerate = async () => {
+    setStep(2);
+    generateMutation.mutate({
+      type,
+      data: formData,
+    });
   };
 
   const handleClose = () => {
@@ -298,7 +306,7 @@ export function AIGeneratorModal({ open, type, onClose, onGenerate }: AIGenerato
           </div>
         )}
 
-        {step === 2 && isGenerating && (
+        {step === 2 && generateMutation.isPending && (
           <div className="py-12 text-center space-y-6">
             <Loader2 className="h-12 w-12 animate-spin mx-auto text-primary" />
             <div>

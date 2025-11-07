@@ -37,6 +37,79 @@ export class MemStorage implements IStorage {
     this.templates = new Map();
     this.projects = new Map();
     this.assets = new Map();
+    
+    // Seed initial templates
+    this.seedTemplates();
+  }
+
+  private seedTemplates() {
+    const sampleTemplates: Omit<Template, 'id'>[] = [
+      {
+        name: "Elegant Wedding Invitation",
+        category: "wedding",
+        thumbnail: "/attached_assets/generated_images/Wedding_invitation_template_9b9ba9dd.png",
+        pages: [{
+          id: "page-1",
+          elements: [],
+          background: { type: "color", value: "#FFFFFF" }
+        }],
+      },
+      {
+        name: "Modern Resume",
+        category: "cv",
+        thumbnail: "/attached_assets/generated_images/Modern_CV_template_5a7a1f83.png",
+        pages: [{
+          id: "page-1",
+          elements: [],
+          background: { type: "color", value: "#FFFFFF" }
+        }],
+      },
+      {
+        name: "Birthday Party Invitation",
+        category: "birthday",
+        thumbnail: "/attached_assets/generated_images/Birthday_invitation_template_fe026276.png",
+        pages: [{
+          id: "page-1",
+          elements: [],
+          background: { type: "color", value: "#FFFFFF" }
+        }],
+      },
+      {
+        name: "Professional Biodata",
+        category: "biodata",
+        thumbnail: "/attached_assets/generated_images/Biodata_template_74264543.png",
+        pages: [{
+          id: "page-1",
+          elements: [],
+          background: { type: "color", value: "#FFFFFF" }
+        }],
+      },
+      {
+        name: "Business Card",
+        category: "business-card",
+        thumbnail: "/attached_assets/generated_images/Business_card_template_c69dedf0.png",
+        pages: [{
+          id: "page-1",
+          elements: [],
+          background: { type: "color", value: "#FFFFFF" }
+        }],
+      },
+      {
+        name: "Certificate of Achievement",
+        category: "certificate",
+        thumbnail: "/attached_assets/generated_images/Certificate_template_337c520a.png",
+        pages: [{
+          id: "page-1",
+          elements: [],
+          background: { type: "color", value: "#FFFFFF" }
+        }],
+      },
+    ];
+
+    sampleTemplates.forEach((template) => {
+      const id = randomUUID();
+      this.templates.set(id, { ...template, id });
+    });
   }
 
   // Templates
